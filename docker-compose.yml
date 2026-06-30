@@ -1,0 +1,12 @@
+services:
+  PromptGuardX-api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - PromptGuardX_STORAGE_PATH=runtime_data/incidents.jsonl
+      - PromptGuardX_POLICY_PATH=config/policies/tool_policy.yml
+    volumes:
+      - ./runtime_data:/app/runtime_data
+      - ./reports:/app/reports
+

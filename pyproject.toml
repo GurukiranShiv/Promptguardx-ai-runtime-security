@@ -1,0 +1,15 @@
+[project]
+name = "PromptGuardX-ai-soc-gateway"
+version = "1.0.0"
+description = "SOC-focused runtime security gateway for LLM apps, RAG systems, and AI agents."
+authors = [{name = "Gurukiran Shivashankar"}]
+readme = "README.md"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+

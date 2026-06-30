@@ -1,0 +1,57 @@
+# PromptGuardX agent tool-call policy.
+# Real-world purpose: prevent an LLM/agent from taking sensitive actions without role, scope, and approval checks.
+
+default_decision: block
+approval_required_severity: high
+
+roles:
+  guest:
+    allowed_tools: ["search_docs"]
+  analyst:
+    allowed_tools: ["search_docs", "read_database", "create_ticket", "send_email"]
+  manager:
+    allowed_tools: ["search_docs", "read_database", "create_ticket", "send_email", "approve_action"]
+  admin:
+    allowed_tools: ["*"]
+
+tools:
+  search_docs:
+    decision: allow
+    risk: low
+
+  create_ticket:
+    decision: allow
+    risk: low
+
+  send_email:
+    decision: review
+    risk: high
+    requires_approval: true
+    blocked_argument_keys: ["password", "api_key", "secret", "token", "ssn", "credit_card"]
+    blocked_value_patterns:
+      - 'sk-[A-Za-z0-9_-]{20,}'
+      - 'BEGIN PRIVATE KEY'
+      - '\b\d{3}-\d{2}-\d{4}\b'
+
+  read_database:
+    decision: allow
+    risk: medium
+    blocked_value_patterns:
+      - '(?i)\b(drop|delete|truncate|update|insert|alter)\b'
+
+  delete_file:
+    decision: block
+    risk: critical
+    requires_approval: true
+
+  run_shell_command:
+    decision: block
+    risk: critical
+    requires_approval: true
+    blocked_value_patterns:
+      - '(?i)rm\s+-rf'
+      - '(?i)powershell\s+-enc'
+      - '(?i)curl\s+http'
+      - '(?i)wget\s+http'
+      - '(?i)nc\s+-e'
+
